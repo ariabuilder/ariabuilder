@@ -96,15 +96,6 @@ jobs:
           test -S "$XDG_RUNTIME_DIR/wayland-aria"
           WAYLAND_DISPLAY=wayland-aria ARIA_SMOKE_OZONE_PLATFORM=wayland npm run smoke:installed
 
-      - name: Upload AppImage
-        if: always() && github.event_name == 'push'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: aria-linux-x64-unsigned-ci
-          path: release/*.AppImage
-          if-no-files-found: ignore
-          retention-days: 1
-
   windows:
     name: Windows x64
     runs-on: windows-latest
@@ -153,15 +144,6 @@ jobs:
 
       - name: Smoke installed NSIS app with a real project
         run: npm run smoke:installed
-
-      - name: Upload NSIS installer
-        if: always() && github.event_name == 'push'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: aria-windows-x64-unsigned-ci
-          path: release/*.exe
-          if-no-files-found: ignore
-          retention-days: 1
 
   macos_arm64:
     name: macOS arm64
@@ -213,15 +195,6 @@ jobs:
       - name: Smoke installed DMG app with a real project
         run: npm run smoke:installed
 
-      - name: Upload macOS DMG
-        if: always() && github.event_name == 'push'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: aria-macos-arm64-unsigned-ci
-          path: release/*.dmg
-          if-no-files-found: ignore
-          retention-days: 1
-
   macos_x64:
     name: macOS x64
     runs-on: macos-26-intel
@@ -271,15 +244,6 @@ jobs:
 
       - name: Smoke installed DMG app with a real project
         run: npm run smoke:installed
-
-      - name: Upload macOS DMG
-        if: always() && github.event_name == 'push'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: aria-macos-x64-unsigned-ci
-          path: release/*.dmg
-          if-no-files-found: ignore
-          retention-days: 1
 
   ci-gate:
     name: ci-gate

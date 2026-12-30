@@ -1,7 +1,7 @@
 # Code of Conduct
 
-Aria Builder is an open source project for people building serious web software
-together. We want participation to be direct, kind, and useful.
+These guidelines applied during development of the Aria desktop prototype.
+Development and review of new contributions have ended.
 
 ## Expected Behavior
 
@@ -23,18 +23,6 @@ together. We want participation to be direct, kind, and useful.
 
 ## Scope
 
-This code of conduct applies in project spaces, including GitHub issues, pull
+This code of conduct applied in project spaces, including GitHub issues, pull
 requests, discussions, security reports, community chat, events, and any other
-space where someone is representing the Aria project.
-
-## Enforcement
-
-Maintainers may remove comments, close threads, reject contributions, block
-users, or take other action needed to keep the project healthy.
-
-If you experience or observe unacceptable behavior, contact the maintainers
-privately at `conduct@ariabuilder.io`. Include relevant links, screenshots, and
-context where possible.
-
-Reports will be handled with discretion. Retaliation against someone who makes
-a good-faith report is not acceptable.
+space where someone represented the Aria project.
