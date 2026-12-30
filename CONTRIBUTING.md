@@ -36,9 +36,10 @@ runtime / git smokes). `npm test` also packages for the host OS and runs
 Quit any running Aria before `smoke:packaged`. Electron’s single-instance lock
 is process-wide.
 
-CI runs unit tests, project / runtime / git smokes, `smoke:real-astro`, a
-platform package, and `smoke:installed` on Ubuntu, macOS (arm64 and x64), and
-Windows.
+Changes confined to the listed project documents and GitHub configuration
+run documentation and workflow checks. All other changes require the full
+Linux, macOS (arm64 and x64) and Windows jobs, including the production
+dependency audit, packaging and installed app tests.
 
 Other smokes, when you need them:
 
@@ -49,7 +50,6 @@ Other smokes, when you need them:
   Not part of `npm test`.
 - `npm run smoke:installed` — installed artifact smoke against the Astro
   fixture. Needs a package in `release/`.
-- `npm run verify:release-signing` — verify signed macOS and Windows artifacts.
 
 `smoke:packaged` boots the packaged binary with an isolated `--user-data-dir`
 and checks `window.aria` IPC for `getVersion` and `sessions.list`. It does not
@@ -98,5 +98,12 @@ sudo apt install libfuse2t64
 ## Distribution
 
 The remaining CI workflow builds and tests the app without uploading installers. The preview and signed release workflows have been retired.
+
+The legacy `npm run verify:release-signing` command is dormant. It only
+works in a protected signing environment with `ARIA_RELEASE_SIGNING=1`,
+signed artifacts in `release/`, and the fork’s own `CSC_LINK` and
+`CSC_KEY_PASSWORD`. macOS also requires `APPLE_ID`,
+`APPLE_APP_SPECIFIC_PASSWORD` and `APPLE_TEAM_ID`. Keep these credentials
+in the fork’s secret store. Local builds and tests do not need them.
 
 Keep the [license](LICENSE), [notice](NOTICE) and [third-party notices](THIRD_PARTY_NOTICES.txt) with the source. If you change bundled dependencies, review the [acknowledgements](acknowledgements.md) and run `npm run licenses:check`.
