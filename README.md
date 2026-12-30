@@ -6,78 +6,28 @@
   >
 </p>
 
-<p align="center">Open or Create an Astro project from your machine, and Aria turns it into a visual workspace. Build pages on a canvas, manage content in the built-in CMS, and keep developing in the same project folder.<br><br>Open source. Local first.</p>
+# Aria desktop prototype
 
-<p align="center">
-<a href="#download">Download</a> ⌁
-<a href="https://ariabuilder.io/docs/">Docs</a> ⌁
-<a href="https://discord.gg/QvuG5XZPe">Discord</a> ⌁
-<a href="#contributing">Contributing</a>
-</p>
+I wanted to move things around on a canvas, switch back to my code editor and see the changes right there in my `.astro` files. That’s what I built this desktop app to try.
 
----
+I never took it beyond the prototype stage. I’ve stopped working on it, but I’m leaving the code here for anyone who wants to pick it up.
 
-### With Aria, you can:
+**The unsigned preview won’t receive any further fixes or security updates.**
 
-- Build and edit pages visually
-- Manage content with the built-in CMS
-- Manage design tokens, classes, variables, icons, fonts, and motion
-- Use built-in Git and terminal tools
-- Import content from WordPress or Markdown
-- Use Aria's AI Engineer; BYOK
+## If you tried the preview
 
-Aria works directly with your .astro files. There is no project conversion, proprietary format, or replacement Git workflow.
+Your site is already in your project folder. You can open it in your usual editor and keep going. If you used the built-in CMS, keep the hidden `.aria` folder too. [What to back up](SUPPORT.md)
 
----
+## Explore the code
 
+- [Build the app locally or work on a fork](CONTRIBUTING.md)
+- [How Composer reads and writes Astro files](shared/composer/README.md)
+- [AI agent architecture](src/workspace/agent/README.md)
+- [Where the prototype ended](ROADMAP.md)
+- [Security and unsupported builds](SECURITY.md)
 
-
-## Download
-
-Aria is currently pre-v1 and builds are unsigned.
-
-
-| Platform            | Download                                                                                                                                    |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| macOS Apple Silicon | [Download `.dmg`](https://github.com/ariabuilder/ariabuilder/releases/download/preview/Aria-macOS-arm64-unsigned.dmg)                      |
-| macOS Intel         | [Download `.dmg`](https://github.com/ariabuilder/ariabuilder/releases/download/preview/Aria-macOS-x64-unsigned.dmg)                          |
-| Windows x64         | [Download `.exe` installer](https://github.com/ariabuilder/ariabuilder/releases/download/preview/Aria-Windows-x64-unsigned.exe)              |
-| Linux x64           | [Download `.AppImage`](https://github.com/ariabuilder/ariabuilder/releases/download/preview/Aria-Linux-x64-unsigned.AppImage)                |
-
-
-Unsigned builds may trigger security warnings on macOS and Windows.
-Code signing and notarization are planned.
-
-### First open:
-
-MacOS: Gatekeeper blocks unsigned apps. In Finder, right-click Aria, choose Open, and confirm. You can also allow it in System Settings, Privacy & Security.
-
-Windows: SmartScreen may say "Windows protected your PC." Click More info, then Run anyway.
-
-Linux: `chmod +x` the AppImage and run it. Ubuntu 24.04 and newer need libfuse2:
-
-```bash
-sudo apt install libfuse2t64
-```
-
-## Status
-
-Aria is under active development and has not reached v1.
-Expect breaking changes, unfinished features, and bugs.
-
-## Contributing
-
-Development setup, testing, packaging, and PR guidelines are in [CONTRIBUTING.md](CONTRIBUTING.md).
-
-- [Aria Docs](https://ariabuilder.io/docs/)
-- [Contributing](CONTRIBUTING.md)
-- [Security](SECURITY.md)
-- [Support](SUPPORT.md)
-- [Trademarks](TRADEMARKS.md)
-- [Acknowledgements](acknowledgements.md)
-- [Notice](NOTICE)
-- [Third-party notices](THIRD_PARTY_NOTICES.txt)
+Looking for the original Aria Builder website platform? [Its source is in a separate repository](https://github.com/ariabuilder/aria).
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+[Apache License 2.0](LICENSE) · [Notice](NOTICE) · [Trademarks](TRADEMARKS.md) · [Acknowledgements](acknowledgements.md) · [Third-party notices](THIRD_PARTY_NOTICES.txt)

@@ -9,7 +9,61 @@ permissions:
   contents: read
 
 jobs:
+  scope:
+    name: Check project documents and CI scope
+    runs-on: ubuntu-latest
+    outputs:
+      full: ${{ steps.changes.outputs.full }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Select checks from the complete change set
+        id: changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          # Compare the PR merge tree to its base, or the entire push to its previous tip.
+          if [[ "$BASE" =~ ^0+$ ]]; then
+            echo "full=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git diff --no-renames --name-only -z "$BASE" HEAD > "$RUNNER_TEMP/changed-files"
+          while IFS= read -r -d '' path; do
+            case "$path" in
+              README.md|CONTRIBUTING.md|CODE_OF_CONDUCT.md|ROADMAP.md|SECURITY.md|SUPPORT.md) continue ;;
+              .github/ISSUE_TEMPLATE/bug.yml|.github/ISSUE_TEMPLATE/config.yml|.github/ISSUE_TEMPLATE/feature.yml) continue ;;
+              .github/pull_request_template.md|.github/workflows/ci.yml) continue ;;
+              .github/workflows/preview.yml|.github/workflows/release.yml|.github/workflows/release-signing.yml)
+                # Only removal of a retired publisher is metadata-only.
+                if [[ ! -e "$path" && ! -L "$path" ]]; then continue; fi ;;
+            esac
+            echo "full=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          done < "$RUNNER_TEMP/changed-files"
+          git diff --check "$BASE" HEAD
+          echo "full=false" >> "$GITHUB_OUTPUT"
+
+      - name: Check local documentation links and GitHub YAML
+        if: steps.changes.outputs.full == 'false'
+        shell: ruby {0}
+        run: |
+          require "yaml"
+          Dir[".github/**/*.yml"].each { |path| YAML.parse_file(path) }
+          %w[README.md CONTRIBUTING.md CODE_OF_CONDUCT.md ROADMAP.md SECURITY.md SUPPORT.md].each do |path|
+            File.read(path).scan(/\]\(([^)]+)\)|src="([^"]+)"/).each do |link, image|
+              target = (link || image).split("#", 2).first
+              next if target.empty? || target.match?(/\A(?:https?:|mailto:)/)
+              abort "#{path} links to missing file #{target}" unless File.exist?(target)
+            end
+          end
+
   linux:
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
     name: Linux x64
     runs-on: ubuntu-latest
     steps:
@@ -96,16 +150,9 @@ jobs:
           test -S "$XDG_RUNTIME_DIR/wayland-aria"
           WAYLAND_DISPLAY=wayland-aria ARIA_SMOKE_OZONE_PLATFORM=wayland npm run smoke:installed
 
-      - name: Upload AppImage
-        if: always() && github.event_name == 'push'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: aria-linux-x64-unsigned-ci
-          path: release/*.AppImage
-          if-no-files-found: ignore
-          retention-days: 1
-
   windows:
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
     name: Windows x64
     runs-on: windows-latest
     steps:
@@ -154,16 +201,9 @@ jobs:
       - name: Smoke installed NSIS app with a real project
         run: npm run smoke:installed
 
-      - name: Upload NSIS installer
-        if: always() && github.event_name == 'push'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: aria-windows-x64-unsigned-ci
-          path: release/*.exe
-          if-no-files-found: ignore
-          retention-days: 1
-
   macos_arm64:
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
     name: macOS arm64
     runs-on: macos-26
     steps:
@@ -213,16 +253,9 @@ jobs:
       - name: Smoke installed DMG app with a real project
         run: npm run smoke:installed
 
-      - name: Upload macOS DMG
-        if: always() && github.event_name == 'push'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: aria-macos-arm64-unsigned-ci
-          path: release/*.dmg
-          if-no-files-found: ignore
-          retention-days: 1
-
   macos_x64:
+    needs: scope
+    if: needs.scope.outputs.full == 'true'
     name: macOS x64
     runs-on: macos-26-intel
     steps:
@@ -272,28 +305,22 @@ jobs:
       - name: Smoke installed DMG app with a real project
         run: npm run smoke:installed
 
-      - name: Upload macOS DMG
-        if: always() && github.event_name == 'push'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: aria-macos-x64-unsigned-ci
-          path: release/*.dmg
-          if-no-files-found: ignore
-          retention-days: 1
-
   ci-gate:
     name: ci-gate
     if: ${{ always() }}
     needs:
+      - scope
       - linux
       - windows
       - macos_arm64
       - macos_x64
     runs-on: ubuntu-latest
     steps:
-      - name: Require every platform job to succeed
+      - name: Require all selected checks to succeed
         shell: bash
         env:
+          SCOPE_RESULT: ${{ needs.scope.result }}
+          FULL: ${{ needs.scope.outputs.full }}
           LINUX_RESULT: ${{ needs.linux.result }}
           WINDOWS_RESULT: ${{ needs.windows.result }}
           MACOS_ARM64_RESULT: ${{ needs.macos_arm64.result }}
@@ -303,7 +330,13 @@ jobs:
           echo "Windows x64: $WINDOWS_RESULT"
           echo "macOS arm64: $MACOS_ARM64_RESULT"
           echo "macOS x64: $MACOS_X64_RESULT"
-          test "$LINUX_RESULT" = success
-          test "$WINDOWS_RESULT" = success
-          test "$MACOS_ARM64_RESULT" = success
-          test "$MACOS_X64_RESULT" = success
+          test "$SCOPE_RESULT" = success
+          case "$FULL" in
+            true) expected=success ;;
+            false) expected=skipped ;;
+            *) exit 1 ;;
+          esac
+          test "$LINUX_RESULT" = "$expected"
+          test "$WINDOWS_RESULT" = "$expected"
+          test "$MACOS_ARM64_RESULT" = "$expected"
+          test "$MACOS_X64_RESULT" = "$expected"
